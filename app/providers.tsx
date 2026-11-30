@@ -37,7 +37,8 @@ export function Providers({ children }: { children: ReactNode }) {
         appearance: {
           theme: 'light',
           accentColor: '#f2762e',
-          logo: '/brand/yieldid-logo-light.svg',
+          // PNG, not SVG: an SVG loaded through <img> cannot load Space Grotesk, so its wordmark falls back.
+          logo: '/brand/yieldid-logo-light.png',
           landingHeader: 'Connect wallet',
           showWalletLoginFirst: true,
           walletChainType: 'solana-only',
