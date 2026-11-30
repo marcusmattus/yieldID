@@ -6,10 +6,26 @@ import './styles/bundle.css';
 import './styles/app.css';
 import './styles/shell.css';
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined) ??
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000');
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: 'YieldID',
   description: 'Name your wallets, rank stable venues net of move cost, and sign every switch yourself.',
-  icons: { icon: '/brand/favicon.svg' },
+  applicationName: 'YieldID',
+  // app/favicon.ico is added by Next's file convention; the SVGs below take over in modern browsers.
+  icons: {
+    icon: [
+      { url: '/brand/favicon.svg', type: 'image/svg+xml' },
+      { url: '/brand/favicon-16.svg', type: 'image/svg+xml', sizes: '16x16' },
+    ],
+    apple: { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+  },
+  openGraph: { siteName: 'YieldID', type: 'website' },
+  twitter: { card: 'summary_large_image' },
 };
 
 export const viewport: Viewport = { themeColor: '#eceae0', width: 'device-width', initialScale: 1 };
