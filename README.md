@@ -30,6 +30,7 @@ Add `http://localhost:3000` (and your deploy URL) to **Allowed origins** in the 
 - `/` landing page: what YieldID does, the net-rate example, the YieldID record, three ways to add crypto, and **Connect wallet** buttons into the app.
 - The signed-in app is a light shell (dark icon rail, rounded main card, Earn / Build switch, theme toggle). Home (`/forge`) shows your **live** wallet USDC balance read from Solana, linked wallets, quick actions, gross vs net per venue and next steps.
 - `/yid` YieldID maker: pick a handle (DNS availability check), add wallets (each extra Solana wallet signs a link message verified by `/api/wallets/prove`; EVM addresses are listed as not signed), sign the record, publish and verify.
+- `/incubator`: public pitch page for the Solana Incubator Cohort 6 application: the problem, what is live versus not built yet (it mirrors the table below), why Solana, and the three-month plan. Keep it in step with the status table.
 - `/add-crypto`: your address with QR code and copy, the exact network and USDC mint, a live balance that rechecks every 15 s and shows arrivals, and guides for exchange, CCTP bridge, and card/bank through Privy's `useFundWallet`.
 
 ## How sign-in works
