@@ -115,6 +115,33 @@ Adding a card to a phone is owner-only by design:
 - **Apple Pay**: the iOS app shows `PKAddPaymentPassViewController`; its delegate gets `certificates`, `nonce`, `nonceSignature`; the app posts them to `/api/agent/cards/:id/provision` with `wallet: "apple_pay"`; the issuer returns `activationData`, `encryptedPassData`, `ephemeralPublicKey` for `PKAddPaymentPassRequest`.
 - **Google Pay**: the Android app reads `stableHardwareId` and `activeWalletId` from TapAndPay, posts them with `wallet: "google_pay"`, and passes the returned `opaquePaymentCard` to `pushTokenize`.
 
+## Security model
+
+| Boundary | Enforced by | Tested in |
+| --- | --- | --- |
+| Agents never sign for the owner's wallet | No route or tool takes or returns an owner signature; pot moves are proposals with an unsigned transaction | `tests/pot-cards.test.ts` |
+| Only the owner manages keys, the kill switch and phone wallets | Session cookie required; `Authorization` headers refused on provisioning | `tests/agent-routes.test.ts` |
+| A key does only what its scopes allow | `ScopeError` in `lib/agent/service.ts`, checked on every call | `tests/agent-routes.test.ts`, `tests/agent-keys.test.ts` |
+| Spend caps hold under concurrency | Cap check and ledger write are one atomic store update | `tests/agent-keys.test.ts` |
+| Secrets are not recoverable | Only `sha256(secret)` stored; constant-time compare; never listed | `tests/agent-keys.test.ts`, `tests/agent-routes.test.ts` |
+| Revoke and kill switch take effect on the next call | Checked in `authenticate` before every request | `tests/agent-routes.test.ts` |
+| Owners are isolated from each other | Every lookup filters by owner | `tests/agent-routes.test.ts` |
+| Paid content is never served unpaid | Paywall verifies and settles before the handler runs | `tests/x402.test.ts` |
+| The agent wallet only pays USDC to an allowed recipient under the ceiling | `selectRequirement`, YieldID `authorize`, local `YIELDID_X402_MAX_USDC` | `tests/x402.test.ts` |
+
+Known gaps before production: no rate limiting on the agent API; the JSON file store is single-process; `npm audit` reports advisories in transitive dependencies of the wallet SDKs (Privy/Reown/wagmi) that predate this work.
+
+## Development and tests
+
+```bash
+npm ci
+npm run typecheck
+npm test          # unit + route tests, no network needed
+npm run build     # needs NEXT_PUBLIC_PRIVY_APP_ID and SESSION_SECRET; CI uses placeholders
+```
+
+The tests call the route handlers directly with an in-memory store and a mocked session, mock the x402 facilitator, and run the MCP server over an in-memory transport and over the `/api/mcp` handler. Nothing touches Solana or a card issuer. CI (`.github/workflows/ci.yml`) runs the same three steps on every pull request and on pushes to `main`.
+
 ## What you need to supply to go live
 
 | Needed for | What | Where it goes |

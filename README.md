@@ -10,7 +10,7 @@ Next.js 15 (App Router) · TypeScript · Privy (Phantom, Solana wallets, email) 
 npm install
 cp .env.example .env.local   # then fill it in, see below
 npm run dev                  # http://localhost:3000
-npm test                     # ranking, policy, SIWS, YieldID records, agent keys, x402, pot, cards, MCP
+npm test                     # ranking, policy, SIWS, YieldID records, agent keys and routes, x402, pot, cards, MCP
 npm run mcp                  # local MCP server for agents (docs/AGENTS.md)
 ```
 
@@ -34,6 +34,8 @@ Add `http://localhost:3000` (and your deploy URL) to **Allowed origins** in the 
 - `/agents`: API keys for AI agents and exchange-side tools (scopes, caps, expiry, kill switch), proposals and payments agents made, and how to connect over MCP. See [docs/AGENTS.md](docs/AGENTS.md).
 - `/cards`: stablecoin virtual cards (sandbox until an issuer is connected) and the Apple Pay / Google Pay flow.
 - `/add-crypto`: your address with QR code and copy, the exact network and USDC mint, a live balance that rechecks every 15 s and shows arrivals, and guides for exchange, CCTP bridge, and card/bank through Privy's `useFundWallet`.
+
+CI runs typecheck, tests and a production build on every pull request (`.github/workflows/ci.yml`). For the agent layer's security model and test map, see [docs/AGENTS.md](docs/AGENTS.md).
 
 ## How sign-in works
 
