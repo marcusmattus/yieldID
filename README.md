@@ -23,6 +23,7 @@ npm run mcp                  # local MCP server for agents (docs/AGENTS.md)
 | `SESSION_SECRET` | 32+ random characters. Signs the session and nonce cookies. |
 | `NEXT_PUBLIC_SOLANA_RPC` | Solana RPC URL. The public one rate-limits; use Helius, Triton or QuickNode. |
 | `NEXT_PUBLIC_YID_DOMAIN` | Domain whose DNS holds YieldID records (`_yid.<handle>.<domain>`). |
+| `MULTIHOPPER_API_KEY`, `NEXT_PUBLIC_MULTIHOPPER_CLUSTER` | MultiHopper integrator key and `devnet` or `mainnet`, for `/send`. |
 
 Add `http://localhost:3000` (and your deploy URL) to **Allowed origins** in the Privy dashboard.
 
@@ -33,6 +34,7 @@ Add `http://localhost:3000` (and your deploy URL) to **Allowed origins** in the 
 - `/yid` YieldID maker: pick a handle (DNS availability check), add wallets (each extra Solana wallet signs a link message verified by `/api/wallets/prove`; EVM addresses are listed as not signed), sign the record, publish and verify.
 - `/agents`: API keys for AI agents and exchange-side tools (scopes, caps, expiry, kill switch), proposals and payments agents made, and how to connect over MCP. See [docs/AGENTS.md](docs/AGENTS.md).
 - `/cards`: stablecoin virtual cards (sandbox until an issuer is connected) and the Apple Pay / Google Pay flow.
+- `/send`: routed sends through MultiHopper to a Solana address or a verified YieldID, single or Multi-Send (up to 20), signed by your wallet. See [docs/MULTIHOPPER.md](docs/MULTIHOPPER.md).
 - `/add-crypto`: your address with QR code and copy, the exact network and USDC mint, a live balance that rechecks every 15 s and shows arrivals, and guides for exchange, CCTP bridge, and card/bank through Privy's `useFundWallet`.
 
 CI runs typecheck, tests and a production build on every pull request (`.github/workflows/ci.yml`). For the agent layer's security model and test map, see [docs/AGENTS.md](docs/AGENTS.md).
@@ -74,6 +76,7 @@ Gross, annualised move cost, net and edge stay separate fields and columns. The 
 | x402 | Live code: agents pay USDC on Solana from their own wallet; `/api/x402/rates` charges per call once a facilitator is configured. |
 | Yield pot for agents | Wallet balance live; rates sample; deposit/withdraw proposals are blocked until a live venue adapter exists. |
 | Stablecoin cards, Apple Pay / Google Pay | **Sandbox** issuer only. Real cards need an issuing partner and native apps; see docs/AGENTS.md. |
+| MultiHopper routed sends (`/send`) | Live code against MultiHopper's API; devnet by default. Mainnet needs a production integrator key (docs/MULTIHOPPER.md). |
 | Telegram, Discord, Slack bots | Not built. The channels screen shows scopes and a post preview. |
 | y-stables (yUSD, yGBP, yUSDC, yUSDT) | Design only; issuer, custodian and authorities are placeholders. |
 
