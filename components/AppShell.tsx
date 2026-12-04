@@ -14,6 +14,7 @@ const RAIL: Array<{ href: string; label: string; icon: keyof typeof Icon; match?
   { href: '/forge', label: 'Home', icon: 'home' },
   { href: '/yid', label: 'YieldID maker', icon: 'id' },
   { href: '/add-crypto', label: 'Add crypto', icon: 'wallet' },
+  { href: '/send', label: 'Routed send', icon: 'route' },
   { href: '/board', label: 'Signal board', icon: 'signal', match: ['/proposal'] },
   { href: '/rules', label: 'Rules', icon: 'rules' },
   { href: '/stables', label: 'Stables', icon: 'stables' },
