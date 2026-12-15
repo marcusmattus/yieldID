@@ -1,6 +1,6 @@
 import 'server-only';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 
 export const SESSION_COOKIE = 'yid_session';
 export const NONCE_COOKIE = 'yid_nonce';
@@ -49,9 +49,23 @@ export interface Session {
   exp: number;
 }
 
+/** Header the mobile app sends so sign-in returns tokens in the body instead of relying on a cookie jar. */
+export const MOBILE_CLIENT_HEADER = 'x-yid-client';
+
+export function isMobileClient(h: Headers): boolean {
+  return h.get(MOBILE_CLIENT_HEADER) === 'mobile';
+}
+
+/** Session from the cookie (web) or from `Authorization: Bearer <token>` (mobile app). Same sealed token either way. */
 export async function getSession(): Promise<Session | null> {
   const jar = await cookies();
-  return unseal<Session>(jar.get(SESSION_COOKIE)?.value);
+  const fromCookie = unseal<Session>(jar.get(SESSION_COOKIE)?.value);
+  if (fromCookie) return fromCookie;
+  const auth = (await headers()).get('authorization') ?? '';
+  // Agent keys also use Bearer, but they are not sealed with SESSION_SECRET, so unseal rejects them.
+  if (!auth.toLowerCase().startsWith('bearer ')) return null;
+  const s = unseal<Session>(auth.slice(7).trim());
+  return s && typeof s.address === 'string' ? s : null;
 }
 
 export function sessionToken(address: string): { token: string; maxAge: number } {

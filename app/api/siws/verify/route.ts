@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { base58ToBytes } from '@/lib/base58';
 import { verifySolanaSignature } from '@/lib/server/ed25519';
-import { NONCE_COOKIE, SESSION_COOKIE, sessionToken, unseal } from '@/lib/server/session';
+import { isMobileClient, NONCE_COOKIE, SESSION_COOKIE, sessionToken, unseal } from '@/lib/server/session';
 import { parseSiwsMessage, SIWS_STATEMENT } from '@/lib/siws';
 
 function refuse(reason: string, fix: string, status = 400) {
@@ -9,7 +9,7 @@ function refuse(reason: string, fix: string, status = 400) {
 }
 
 export async function POST(req: NextRequest) {
-  let body: { message?: string; signature?: string; address?: string };
+  let body: { message?: string; signature?: string; address?: string; nonceToken?: string };
   try {
     body = await req.json();
   } catch {
@@ -27,7 +27,8 @@ export async function POST(req: NextRequest) {
   if (fields.statement !== SIWS_STATEMENT) return refuse('Message statement was changed.', 'Sign the unmodified message.');
   if (Date.now() > Date.parse(fields.expirationTime)) return refuse('Message expired.', 'Request a new message and sign it within 10 minutes.');
 
-  const stored = unseal<{ nonce: string }>(req.cookies.get(NONCE_COOKIE)?.value);
+  const mobile = isMobileClient(req.headers);
+  const stored = unseal<{ nonce: string }>(req.cookies.get(NONCE_COOKIE)?.value ?? (mobile ? body.nonceToken : undefined));
   if (!stored || stored.nonce !== fields.nonce) return refuse('Nonce is unknown or already used.', 'Request a new message.');
 
   let sig: Uint8Array;
@@ -41,7 +42,8 @@ export async function POST(req: NextRequest) {
   }
 
   const { token, maxAge } = sessionToken(address);
-  const res = NextResponse.json({ ok: true, address });
+  // The mobile app keeps the token in the device keychain and sends it as a Bearer header.
+  const res = NextResponse.json(mobile ? { ok: true, address, token, expiresIn: maxAge } : { ok: true, address });
   const secure = (req.headers.get('x-forwarded-proto') ?? '') === 'https' || !host.startsWith('localhost');
   res.cookies.set(SESSION_COOKIE, token, { httpOnly: true, sameSite: 'lax', secure, path: '/', maxAge });
   res.cookies.delete(NONCE_COOKIE);

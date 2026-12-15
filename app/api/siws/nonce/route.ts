@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { newNonce, NONCE_COOKIE, NONCE_TTL_SEC, seal } from '@/lib/server/session';
+import { isMobileClient, newNonce, NONCE_COOKIE, NONCE_TTL_SEC, seal } from '@/lib/server/session';
 
 /** Issue a single-use nonce for the sign-in message. The client builds the message; the server checks every field. */
 export async function POST(req: NextRequest) {
@@ -9,8 +9,11 @@ export async function POST(req: NextRequest) {
   const host = req.headers.get('host') ?? 'localhost';
   const proto = req.headers.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https');
 
+  const sealedNonce = seal({ nonce, exp: expirationTime.getTime() });
   const res = NextResponse.json({
     nonce,
+    // The mobile app has no shared cookie jar guarantee, so it carries the sealed nonce back itself.
+    ...(isMobileClient(req.headers) ? { nonceToken: sealedNonce } : {}),
     domain: host,
     uri: `${proto}://${host}/sign`,
     issuedAt: issuedAt.toISOString(),
@@ -18,7 +21,7 @@ export async function POST(req: NextRequest) {
     // Mainnet only: RPC registration, the USDC mint and explorer links all target mainnet.
     chainId: 'mainnet',
   });
-  res.cookies.set(NONCE_COOKIE, seal({ nonce, exp: expirationTime.getTime() }), {
+  res.cookies.set(NONCE_COOKIE, sealedNonce, {
     httpOnly: true,
     sameSite: 'strict',
     secure: proto === 'https',
