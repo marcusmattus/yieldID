@@ -37,6 +37,10 @@ Add `http://localhost:3000` (and your deploy URL) to **Allowed origins** in the 
 
 CI runs typecheck, tests and a production build on every pull request (`.github/workflows/ci.yml`). For the agent layer's security model and test map, see [docs/AGENTS.md](docs/AGENTS.md).
 
+## Mobile app
+
+`mobile/` is the iOS and Android app (Expo). It connects Phantom, Solflare or any Mobile Wallet Adapter wallet, signs in with the same SIWS message, and imports `lib/rates.ts`, `lib/policy.ts`, `lib/siws.ts` and `lib/yid.ts` directly. See [mobile/README.md](mobile/README.md).
+
 ## How sign-in works
 
 1. **Connect wallet** (`/connect`): lists the Solana wallets the browser actually has, with each wallet's own icon from the Wallet Standard (Phantom shows Phantom's icon from its extension). Clicking one opens Privy's connect modal for that wallet. Phantom is linked to install if it is missing. Email through Privy is the secondary line and creates an embedded Solana wallet.

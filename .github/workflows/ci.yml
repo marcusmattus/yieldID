@@ -35,3 +35,21 @@ jobs:
           NEXT_PUBLIC_PRIVY_APP_ID: clci000000000000000000000
           SESSION_SECRET: ci-only-session-secret-not-used-anywhere-else
           NEXT_TELEMETRY_DISABLED: '1'
+
+  mobile:
+    name: Mobile typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck

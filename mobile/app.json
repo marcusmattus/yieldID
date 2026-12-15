@@ -1,0 +1,72 @@
+{
+  "expo": {
+    "name": "YieldID",
+    "slug": "yieldid",
+    "scheme": "yieldid",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0e1512",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.yieldid.wallet",
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "YieldID uses Face ID to unlock the app. Your keys stay in your wallet.",
+        "LSApplicationQueriesSchemes": [
+          "phantom",
+          "solflare"
+        ],
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "app.yieldid.wallet",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#0e1512",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#0e1512",
+          "resizeMode": "contain"
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "YieldID uses Face ID to unlock the app. Your keys stay in your wallet."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#f2762e"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {}
+    }
+  }
+}
