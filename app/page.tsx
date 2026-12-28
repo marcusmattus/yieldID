@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Icon } from '@/components/icons';
 import { Brand } from '@/components/ui';
+import { HeroDeck } from '@/components/HeroDeck';
 
 export const metadata = {
   title: 'YieldID · One name for your wallets. Every stable ranked net.',
@@ -42,40 +43,7 @@ export default function Landing() {
             <p className="yf-fine" style={{ marginTop: 16 }}>Connecting is a public-key read. No transaction, no allowance, no fee.</p>
           </div>
 
-          <div className="yf-preview" aria-label="Preview of the YieldID app with sample data">
-            <div className="yf-preview__rail" aria-hidden="true">
-              {Icon.home(20)}{Icon.id(20)}{Icon.wallet(20)}{Icon.signal(20)}{Icon.policy(20)}
-            </div>
-            <div className="yf-preview__card yf-sample-region" style={{ border: '1px solid var(--status-sample)' }}>
-              <div className="yf-status"><span className="yf-badge yf-badge--sample"><span className="yf-badge__dot" aria-hidden="true" />Illustrative sample data</span></div>
-              <div className="yf-head">
-                <div className="yf-seg" aria-hidden="true"><a aria-current="page">Earn</a><a>Build</a></div>
-                <span className="yf-chip"><span className="yf-chip__mark" aria-hidden="true" />[handle]@[domain]</span>
-              </div>
-              <p className="yf-sec-title">Capital across sleeves</p>
-              <p className="yf-bignum" style={{ fontSize: 'clamp(40px, 5vw, 64px)', margin: 0 }}>100,000<small>.00 USDC</small></p>
-              <div className="yf-circles" style={{ marginTop: 4, gap: 14 }} aria-hidden="true">
-                {[['Add crypto', 'arrowDown'], ['Add wallet', 'plus'], ['Route', 'route']].map(([l, i]) => (
-                  <span key={l} className="yf-circle"><span className="yf-circle__btn" style={{ width: 56, height: 56 }}>{Icon[i as keyof typeof Icon](20)}</span>{l}</span>
-                ))}
-                <span className="yf-circle yf-circle--accent"><span className="yf-circle__btn" style={{ width: 56, height: 56 }}>{Icon.signal(20)}</span>Signal</span>
-              </div>
-              <div className="yf-rows">
-                <div className="yf-rowcard yf-rowcard--hot" style={{ gridTemplateColumns: '1.4fr repeat(3, 1fr)' }}>
-                  <span><b>Venue B</b><br /><span className="yf-fine">Best net · meets rule</span></span>
-                  <span className="num">7.00%<br /><span className="yf-fine">gross</span></span>
-                  <span className="num">6.39%<br /><span className="yf-fine">net</span></span>
-                  <span className="num">+139 bp<br /><span className="yf-fine">edge</span></span>
-                </div>
-                <div className="yf-rowcard" style={{ gridTemplateColumns: '1.4fr repeat(3, 1fr)', background: 'var(--surface-sunken)' }}>
-                  <span><b>Venue A</b><br /><span className="yf-fine">Highest gross</span></span>
-                  <span className="num">9.00%<br /><span className="yf-fine">gross</span></span>
-                  <span className="num">5.35%<br /><span className="yf-fine">net</span></span>
-                  <span className="num">+35 bp<br /><span className="yf-fine">edge</span></span>
-                </div>
-              </div>
-            </div>
-          </div>
+          <HeroDeck />
         </section>
 
         <section id="how" className="yf-band" aria-labelledby="how-h">
